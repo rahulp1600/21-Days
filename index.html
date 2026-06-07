@@ -7,14 +7,20 @@
   <title>21-Day Disappear Tracker</title>
   <meta name="description" content="21-Day Time Management Tracker — build discipline and disappear from distractions." />
 
-  <!-- Preconnect for faster font loading -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <!-- Google Fonts -->
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,400;0,500;0,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
 
-  <!-- External Stylesheet -->
-  <link rel="stylesheet" href="style.css" />
+  <!-- Apply saved theme immediately to prevent flash -->
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem('theme') === 'dark')
+          document.documentElement.setAttribute('data-theme', 'dark');
+      } catch (e) {}
+    })();
+  </script>
 </head>
 <body>
 <div class="container">
@@ -24,9 +30,12 @@
     <div>
       <p class="brand-sup">I Dare You To</p>
       <div class="brand-title">Disap<span>pear</span></div>
-      <p class="brand-sub">21-Day Time Management Tracker · Day 4</p>
+      <p class="brand-sub">21-Day Time Management Tracker &middot; {{ name }}</p>
     </div>
-    <button class="theme-btn" onclick="toggleTheme()">🌙 Dark</button>
+    <div style="display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap;">
+      <button class="theme-btn" onclick="toggleTheme()">🌙 Dark</button>
+      <a href="/logout" class="theme-btn logout-btn" id="logout-btn">👋 Logout</a>
+    </div>
   </header>
 
   <!-- STATS -->
@@ -145,7 +154,7 @@
         <label>My fix tomorrow 🔧</label>
         <textarea id="log-fix" placeholder="e.g. Delete app before study"></textarea>
       </div>
-      <button class="log-btn" onclick="saveLog()">SAVE LOG ENTRY ↗</button>
+      <button class="log-btn" onclick="saveLog()" id="save-log-btn">SAVE LOG ENTRY ↗</button>
     </div>
   </div>
 
@@ -157,7 +166,6 @@
 
 </div>
 
-<!-- External JavaScript -->
-<script src="tracker.js"></script>
+<script src="{{ url_for('static', filename='tracker.js') }}"></script>
 </body>
 </html>

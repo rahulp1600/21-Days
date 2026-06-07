@@ -1,8 +1,7 @@
 (function () {
   'use strict';
 
-  // ── SAFE STORAGE ──
-  // Prevents blank page in private/restricted environments (e.g. Safari ITP, iframes)
+  // ── SAFE LOCAL STORAGE (theme preference only) ──
   var store = {
     get: function (key, fallback) {
       try {
@@ -32,13 +31,39 @@
     applyTheme();
   }
 
-  // ── DAY TRACKER ──
-  var savedDays = [];
-  try { savedDays = JSON.parse(store.get('doneDays', '[]')); } catch (e) {}
-  var doneDays = new Set(savedDays);
+  // ── STATE ──
+  var doneDays = new Set();
+  var logs = [];
 
+  // ── API HELPERS ──
+  function apiGet(url, cb) {
+    fetch(url)
+      .then(function (r) { return r.json(); })
+      .then(cb)
+      .catch(function (e) { console.error('GET ' + url, e); });
+  }
+
+  function apiPost(url, data, cb) {
+    fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    })
+      .then(function (r) { return r.json(); })
+      .then(cb)
+      .catch(function (e) { console.error('POST ' + url, e); });
+  }
+
+  function apiDelete(url, cb) {
+    fetch(url, { method: 'DELETE' })
+      .then(function (r) { return r.json(); })
+      .then(cb)
+      .catch(function (e) { console.error('DELETE ' + url, e); });
+  }
+
+  // ── STATS ──
   function updateStats() {
-    var d = doneDays.size;
+    var d          = doneDays.size;
     var statDone   = document.getElementById('stat-done');
     var statLeft   = document.getElementById('stat-left');
     var statPct    = document.getElementById('stat-pct');
@@ -51,21 +76,34 @@
     if (progBar)    progBar.style.width    = Math.round((d / 21) * 100) + '%';
   }
 
+  // ── DAY GRID ──
   function buildGrid() {
     var grid = document.getElementById('day-grid');
     if (!grid) return;
+    grid.innerHTML = ''; // clear before rebuild
     for (var i = 1; i <= 21; i++) {
       (function (day) {
         var dot = document.createElement('div');
         dot.className = 'day-dot' + (doneDays.has(day) ? ' done' : '');
         dot.textContent = day;
         dot.title = 'Day ' + day;
+        dot.id = 'day-dot-' + day;
         dot.onclick = function () {
-          if (doneDays.has(day)) doneDays.delete(day);
-          else doneDays.add(day);
-          dot.classList.toggle('done');
-          store.set('doneDays', JSON.stringify(Array.from(doneDays)));
+          // Optimistic UI update
+          var isNowDone = !doneDays.has(day);
+          if (isNowDone) { doneDays.add(day); dot.classList.add('done'); }
+          else           { doneDays.delete(day); dot.classList.remove('done'); }
           updateStats();
+
+          // Persist to server
+          apiPost('/api/progress', { day: day }, function (res) {
+            // Reconcile if server disagrees
+            if (res.done !== isNowDone) {
+              if (res.done) { doneDays.add(day); dot.classList.add('done'); }
+              else          { doneDays.delete(day); dot.classList.remove('done'); }
+              updateStats();
+            }
+          });
         };
         grid.appendChild(dot);
       })(i);
@@ -73,16 +111,13 @@
     updateStats();
   }
 
-  // ── DAILY LOG ──
-  var logs = [];
-  try { logs = JSON.parse(store.get('logs21', '[]')); } catch (e) {}
-
+  // ── LOGS ──
   function esc(str) {
     return String(str)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
+      .replace(/&/g,  '&amp;')
+      .replace(/</g,  '&lt;')
+      .replace(/>/g,  '&gt;')
+      .replace(/"/g,  '&quot;');
   }
 
   function renderLogs() {
@@ -99,14 +134,13 @@
 
     var html = '';
     for (var ri = logs.length - 1; ri >= 0; ri--) {
-      var l   = logs[ri];
-      var idx = ri;
+      var l = logs[ri];
       html += '<div class="log-entry">';
       html += '<div class="log-entry-head">';
-      html += '<span class="log-day-badge">Day ' + (l.day || '?') + '</span>';
+      html += '<span class="log-day-badge">Day ' + esc(l.day || '?') + '</span>';
       html += '<span style="display:flex;align-items:center;gap:8px">';
-      html += '<span class="log-date">' + (l.date || '') + '</span>';
-      html += '<button class="del-btn" title="Delete" onclick="window._tracker.deleteLog(' + idx + ')">&times;</button>';
+      html += '<span class="log-date">' + esc(l.date || '') + '</span>';
+      html += '<button class="del-btn" title="Delete" onclick="window._tracker.deleteLog(' + l.id + ')">&times;</button>';
       html += '</span></div>';
       if (l.win)   html += '<div class="log-row"><span class="log-chip win">\uD83C\uDFC6 ' + esc(l.win) + '</span></div>';
       if (l.tasks) html += '<div style="font-size:12px;color:var(--text2);margin-top:5px;white-space:pre-line">' + esc(l.tasks) + '</div>';
@@ -124,45 +158,68 @@
     var tasksEl = document.getElementById('log-tasks');
     var wasteEl = document.getElementById('log-waste');
     var fixEl   = document.getElementById('log-fix');
+
     var day   = dayEl   ? dayEl.value.trim()   : '';
     var win   = winEl   ? winEl.value.trim()   : '';
     var tasks = tasksEl ? tasksEl.value.trim() : '';
     var waste = wasteEl ? wasteEl.value.trim() : '';
     var fix   = fixEl   ? fixEl.value.trim()   : '';
+
     if (!day) { alert('Please enter the day number.'); return; }
-    var entry = {
-      day: day, win: win, tasks: tasks, waste: waste, fix: fix,
-      date: new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
-    };
-    logs.push(entry);
-    store.set('logs21', JSON.stringify(logs));
-    ['log-day', 'log-win', 'log-tasks', 'log-waste', 'log-fix'].forEach(function (id) {
-      var el = document.getElementById(id);
-      if (el) el.value = '';
+
+    var date = new Date().toLocaleDateString('en-IN', {
+      day: 'numeric', month: 'short', year: 'numeric'
     });
-    renderLogs();
+
+    // Disable button while saving
+    var btn = document.getElementById('save-log-btn');
+    if (btn) btn.disabled = true;
+
+    apiPost('/api/logs', { day: day, win: win, tasks: tasks, waste: waste, fix: fix, date: date }, function (res) {
+      logs.push({ id: res.id, day: day, win: win, tasks: tasks, waste: waste, fix: fix, date: date });
+
+      // Clear form fields
+      ['log-day', 'log-win', 'log-tasks', 'log-waste', 'log-fix'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+
+      renderLogs();
+      if (btn) btn.disabled = false;
+    });
   }
 
-  function deleteLog(i) {
+  function deleteLog(id) {
     if (!confirm('Delete this log entry?')) return;
-    logs.splice(i, 1);
-    store.set('logs21', JSON.stringify(logs));
-    renderLogs();
+    apiDelete('/api/logs/' + id, function () {
+      logs = logs.filter(function (l) { return l.id !== id; });
+      renderLogs();
+    });
   }
 
   // ── INIT ──
   function init() {
     applyTheme();
-    buildGrid();
-    renderLogs();
+
+    // Load done days from server, then build the grid
+    apiGet('/api/progress', function (res) {
+      (res.done || []).forEach(function (d) { doneDays.add(d); });
+      buildGrid();
+    });
+
+    // Load logs from server
+    apiGet('/api/logs', function (res) {
+      logs = res.logs || [];
+      renderLogs();
+    });
   }
 
-  // Expose globals for inline onclick handlers in HTML
-  window._tracker   = { deleteLog: deleteLog };
-  window.saveLog    = saveLog;
+  // Expose globals for inline onclick handlers
+  window._tracker    = { deleteLog: deleteLog };
+  window.saveLog     = saveLog;
   window.toggleTheme = toggleTheme;
 
-  // Run safely after DOM is ready
+  // Run after DOM is ready
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);
   } else {

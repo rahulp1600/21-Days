@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In — 21-Day Disappear Tracker</title>
+  <meta name="description" content="Sign in or create your account for the 21-Day Disappear Tracker." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,400;0,500;0,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+
+  <!-- Apply saved theme immediately to prevent flash -->
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem('theme') === 'dark')
+          document.documentElement.setAttribute('data-theme', 'dark');
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+
+<div class="auth-page">
+  <div class="auth-card">
+
+    <!-- Logo -->
+    <div class="auth-logo">Disap<span>pear</span></div>
+    <p class="auth-tagline">21-Day Time Management Tracker</p>
+
+    <!-- Error -->
+    {% if error %}
+    <div class="auth-error">⚠ {{ error }}</div>
+    {% endif %}
+
+    <!-- Form -->
+    <form method="POST" action="/auth" id="auth-form">
+
+      <div class="auth-form-group">
+        <label for="auth-name">Your Name</label>
+        <input
+          type="text"
+          id="auth-name"
+          name="name"
+          placeholder="e.g. Rahul"
+          autocomplete="name"
+        />
+        <p class="auth-field-hint">Required only for new accounts</p>
+      </div>
+
+      <div class="auth-form-group">
+        <label for="auth-phone">Phone Number</label>
+        <input
+          type="tel"
+          id="auth-phone"
+          name="phone"
+          placeholder="e.g. 9876543210"
+          required
+          autocomplete="tel"
+        />
+      </div>
+
+      <button type="submit" class="auth-submit" id="auth-submit-btn">
+        LET'S DISAPPEAR →
+      </button>
+    </form>
+
+    <p class="auth-hint">Already signed up? Just enter your phone number to log back in.</p>
+
+    <!-- Theme toggle for auth page -->
+    <div style="text-align:center;margin-top:1.5rem;">
+      <button class="theme-btn" onclick="toggleAuthTheme()" id="auth-theme-btn">🌙 Dark</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Minimal theme toggle for auth page only
+  (function () {
+    var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+    var btn = document.getElementById('auth-theme-btn');
+    if (btn) btn.textContent = dark ? '☀️ Light' : '🌙 Dark';
+
+    window.toggleAuthTheme = function () {
+      dark = !dark;
+      document.documentElement.setAttribute('data-theme', dark ? 'dark' : '');
+      try { localStorage.setItem('theme', dark ? 'dark' : 'light'); } catch (e) {}
+      if (btn) btn.textContent = dark ? '☀️ Light' : '🌙 Dark';
+    };
+  })();
+</script>
+
+</body>
+</html>
