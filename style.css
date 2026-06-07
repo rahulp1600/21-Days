@@ -1,0 +1,284 @@
+/* ── RESET ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* ── CSS VARIABLES ── */
+:root {
+  --red: #E24B4A;
+  --red-light: #FAECE7;
+  --red-mid: #D85A30;
+  --red-dark: #993C1D;
+  --blue-light: #E6F1FB;
+  --blue-mid: #378ADD;
+  --blue-dark: #185FA5;
+  --green-light: #EAF3DE;
+  --green-mid: #639922;
+  --green-dark: #3B6D11;
+  --amber-light: #FAEEDA;
+  --amber-mid: #BA7517;
+  --amber-dark: #854F0B;
+  --bg: #f5f3ef;
+  --surface: #ffffff;
+  --surface2: #f9f7f4;
+  --border: rgba(0,0,0,0.1);
+  --text: #1a1a18;
+  --text2: #6b6b67;
+  --text3: #9b9b96;
+  --radius: 12px;
+  --radius-sm: 8px;
+}
+
+[data-theme="dark"] {
+  --bg: #16161a;
+  --surface: #1e1e24;
+  --surface2: #252530;
+  --border: rgba(255,255,255,0.08);
+  --text: #f0ede8;
+  --text2: #9b9b96;
+  --text3: #5a5a56;
+  --red-light: #3a1a18;
+  --blue-light: #0d2035;
+  --green-light: #142210;
+  --amber-light: #2a1d08;
+}
+
+/* ── BODY ── */
+body {
+  font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  padding: 2rem 1rem;
+  transition: background .3s, color .3s;
+}
+
+.container { max-width: 780px; margin: 0 auto; }
+
+/* ── HEADER ── */
+header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 2rem;
+}
+.brand-sup {
+  font-size: 11px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--text3);
+  margin-bottom: 4px;
+}
+.brand-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 56px;
+  line-height: 1;
+  color: var(--text);
+}
+.brand-title span { color: var(--red); }
+.brand-sub { font-size: 13px; color: var(--text2); margin-top: 4px; }
+
+.theme-btn {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 8px 14px;
+  font-size: 13px;
+  font-family: 'DM Sans', sans-serif;
+  color: var(--text2);
+  cursor: pointer;
+  transition: background .2s;
+}
+.theme-btn:hover { background: var(--surface2); }
+
+/* ── STATS ROW ── */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+  margin-bottom: 1.5rem;
+}
+.stat-card {
+  background: var(--surface2);
+  border-radius: var(--radius-sm);
+  padding: 1rem;
+  text-align: center;
+}
+.stat-label { font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text3); margin-bottom: 6px; }
+.stat-value { font-family: 'Bebas Neue', sans-serif; font-size: 32px; color: var(--text); line-height: 1; }
+.stat-value.red { color: var(--red); }
+
+/* ── SECTION LABEL ── */
+.section-label {
+  font-size: 10px;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: var(--text3);
+  margin: 1.5rem 0 .6rem;
+}
+
+/* ── BLOCK ── */
+.block {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  margin-bottom: .75rem;
+}
+.block-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: .7rem 1rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface2);
+}
+.time-badge {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 13px;
+  letter-spacing: 1px;
+  padding: 3px 9px;
+  border-radius: 5px;
+  white-space: nowrap;
+}
+.block-title { font-size: 13px; font-weight: 500; }
+.block-tag { margin-left: auto; font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text3); }
+
+.rules-list { list-style: none; }
+.rule-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: .6rem 1rem;
+}
+.rule-item + .rule-item { border-top: 1px solid var(--border); }
+.rule-icon {
+  width: 30px; height: 30px;
+  border-radius: 7px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  font-size: 16px;
+}
+.rule-text { font-size: 13px; line-height: 1.6; color: var(--text2); padding-top: 5px; }
+.rule-text strong { color: var(--text); font-weight: 500; }
+
+/* ── DAY TRACKER ── */
+.day-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 1rem;
+}
+.day-dot {
+  width: 34px; height: 34px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 500;
+  color: var(--text3);
+  cursor: pointer;
+  transition: background .15s, color .15s, border-color .15s, transform .1s;
+  user-select: none;
+}
+.day-dot:hover { background: var(--surface); border-color: var(--red); color: var(--text); }
+.day-dot.done { background: var(--red); border-color: var(--red); color: #fff; }
+.day-dot.done:hover { transform: scale(0.95); }
+.tracker-footer {
+  padding: .5rem 1rem .9rem;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--text3);
+}
+.progress-bar-wrap {
+  background: var(--surface2);
+  border-radius: 999px;
+  height: 6px;
+  margin-top: 8px;
+  overflow: hidden;
+}
+.progress-bar {
+  height: 6px;
+  background: var(--red);
+  border-radius: 999px;
+  transition: width .4s ease;
+}
+
+/* ── DAILY LOG ── */
+.log-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding: 1rem;
+}
+.log-form label { font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: var(--text3); display: block; margin-bottom: 4px; }
+.log-form textarea, .log-form input[type="text"] {
+  width: 100%;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  color: var(--text);
+  resize: vertical;
+  outline: none;
+  transition: border-color .2s;
+}
+.log-form textarea:focus, .log-form input[type="text"]:focus { border-color: var(--red); }
+.log-form textarea { min-height: 64px; }
+.log-form .full { grid-column: 1 / -1; }
+.log-btn {
+  grid-column: 1 / -1;
+  background: var(--red);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 10px;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 16px;
+  letter-spacing: 1.5px;
+  cursor: pointer;
+  transition: opacity .2s;
+}
+.log-btn:hover { opacity: .88; }
+
+/* ── LOG HISTORY ── */
+.log-history { padding: .5rem 1rem 1rem; }
+.log-entry {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: .6rem .9rem;
+  margin-bottom: .5rem;
+  font-size: 13px;
+  background: var(--surface2);
+}
+.log-entry-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+.log-day-badge {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 14px;
+  color: var(--red);
+}
+.log-date { font-size: 11px; color: var(--text3); }
+.log-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+.log-chip {
+  font-size: 11px;
+  border-radius: 5px;
+  padding: 2px 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text2);
+}
+.log-chip.win   { background: var(--green-light); color: var(--green-dark); }
+.log-chip.waste { background: var(--red-light);   color: var(--red-dark);   }
+.log-chip.fix   { background: var(--blue-light);  color: var(--blue-dark);  }
+.del-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--text3);
+  font-size: 14px;
+  padding: 2px 4px;
+  transition: color .2s;
+}
+.del-btn:hover { color: var(--red); }
+
+.empty-state { font-size: 13px; color: var(--text3); text-align: center; padding: 1.5rem; }
